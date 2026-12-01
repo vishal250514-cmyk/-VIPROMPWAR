@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISRO-Aligned Agentic Disaster Assessment &amp; Response Prototype</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">PROMPTWARS × TECHSPARK</span>
+      <div>
+        <h1>Agentic AI Disaster Assessment &amp; Emergency Response System</h1>
+        <div class="brand-sub">ISRO DMSP Aligned (Cartosat-3 + EOS-04 SAR + HySIS + Tactical UAV RGB/LWIR) — Adyar Basin Corridor</div>
+      </div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi-pill">
+        <span class="kpi-label">Georef MPE (Target &le;10m)</span>
+        <span id="kpiMpe" class="kpi-val kpi-ok">-- m</span>
+      </div>
+      <div class="kpi-pill">
+        <span class="kpi-label">CE95 Bound</span>
+        <span id="kpiCe95" class="kpi-val">-- m</span>
+      </div>
+      <div class="kpi-pill">
+        <span class="kpi-label">Isolated Pop.</span>
+        <span id="kpiIso" class="kpi-val kpi-warn">--</span>
+      </div>
+      <div class="kpi-pill">
+        <span class="kpi-label">Edge Inference</span>
+        <span id="kpiFps" class="kpi-val kpi-ok">-- ms</span>
+      </div>
+      <div class="kpi-pill">
+        <span class="kpi-label">Supervisor Gate</span>
+        <span id="kpiSup" class="kpi-val kpi-ok">VERIFIED</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div class="ctrl-group">
+      <button id="btnPlayPause" class="primary">Pause Mission</button>
+      <label for="uavSensor">UAV Sensor:</label>
+      <select id="uavSensor">
+        <option value="fusion" selected>RGB + LWIR Fusion</option>
+        <option value="rgb">RGB Optical Only</option>
+        <option value="thermal">Thermal LWIR Only</option>
+      </select>
+      <button id="btnSmoke">Smoke/Cloud: OFF</button>
+    </div>
+
+    <div class="ctrl-group">
+      <label for="satLayer">Satellite Layer:</label>
+      <select id="satLayer">
+        <option value="fusion" selected>Multi-Temporal Fusion</option>
+        <option value="pre_opt">Pre-Disaster Optical (Cartosat-3)</option>
+        <option value="post_opt">Post-Disaster Optical</option>
+        <option value="sar">EOS-04 SAR (Flood &amp; Coherence)</option>
+        <option value="hysis">HySIS Hyperspectral (MNDWI)</option>
+      </select>
+      <label for="routeModality">Route Modality:</label>
+      <select id="routeModality">
+        <option value="truck_4x4" selected>4x4 High-Clearance</option>
+        <option value="ambulance">Standard Ambulance</option>
+        <option value="boat">Rescue Boat</option>
+        <option value="foot_sar">Foot SAR</option>
+        <option value="helicopter">Helicopter</option>
+      </select>
+    </div>
+
+    <div class="ctrl-group">
+      <button id="btnMitigated" class="active">Georef: Mitigated (&le;10m)</button>
+      <button id="btnFaultTest" class="danger">Inject Fault (Critic Test)</button>
+    </div>
+
+    <div class="ctrl-group">
+      <label for="uploadImage" style="cursor:pointer;color:#7dd3fc;">Upload UAV Img:</label>
+      <input id="uploadImage" type="file" accept="image/*" style="width:155px;font-size:11px;" />
+      <button id="btnClearUpload" style="display:none;">Reset Sim</button>
+    </div>
+
+    <div class="ctrl-group" style="margin-left:auto;">
+      <button id="btnExportGeoJSON" class="primary">Export GeoJSON</button>
+      <button id="btnExportCSV" class="primary">Export CSV</button>
+      <button id="btnRecordVideo">Record Video (WebM)</button>
+    </div>
+  </section>
+
+  <main class="main-grid">
+    <!-- Column 1: UAV Onboard Video + Edge Profiler + Georeferencing MPE -->
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <section class="card">
+        <div class="card-header">
+          <span>Onboard UAV Video Analytics &amp; Ray-DEM Georeferencing</span>
+          <span id="uavFixBadge" class="badge badge-green">RTK + VIS-ORTHO</span>
+        </div>
+        <div class="card-body">
+          <canvas id="uavCanvas" width="960" height="540"></canvas>
+          <div class="legend-row">
+            <span><span class="dot" style="background:#facc15;"></span>Person</span>
+            <span><span class="dot" style="background:#ef4444;"></span>Major/Collapsed</span>
+            <span><span class="dot" style="background:#06b6d4;"></span>Inundated</span>
+            <span><span class="dot" style="background:#f59e0b;"></span>Minor/Partial</span>
+            <span><span class="dot" style="background:#22c55e;"></span>Intact</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span>Edge Embedded GPU Profiler (Jetson Orin NX 16GB)</span>
+          <span id="edgePowerBadge" class="badge badge-blue">25W | FP16+INT8</span>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;">
+            <div>
+              <label>Precision Mode:</label>
+              <select id="edgePrecision" style="width:100%;margin-top:3px;">
+                <option value="FP16+INT8" selected>Mixed TensorRT (FP16 Heads + INT8 Backbone)</option>
+                <option value="FP16">Full FP16 TensorRT</option>
+                <option value="INT8-Naive">Uniform INT8 (Accuracy Drop Demo)</option>
+              </select>
+            </div>
+            <div>
+              <label>Keyframe Skip N: <strong id="lblSkipN">5</strong> (KLT Flow Inter-frame)</label>
+              <input id="edgeSkip" type="range" min="1" max="12" value="5" style="width:100%;" />
+            </div>
+            <div>
+              <label>SoC Thermal Load: <strong id="lblTemp">68°C</strong></label>
+              <input id="edgeTemp" type="range" min="55" max="88" value="68" style="width:100%;" />
+            </div>
+            <div class="mono" id="edgeStatsText" style="font-size:11px;color:#cbd5e1;">
+              Latency: -- ms | Est FPS: -- | Throttle: NOMINAL
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span>Georeferencing Accuracy Evaluation (Target MPE &le; 10.0 m)</span>
+          <span id="mpeStatusBadge" class="badge badge-green">PASS</span>
+        </div>
+        <div class="card-body">
+          <div id="mpeSummary" class="mono" style="font-size:11px;"></div>
+          <div class="scroll-box" style="max-height:135px;">
+            <table class="mini">
+              <thead>
+                <tr><th>Target ID</th><th>Class</th><th>Look &alpha;</th><th>Pred Err</th><th>True Err</th></tr>
+              </thead>
+              <tbody id="mpeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Column 2: Geospatial Map + Road Accessibility + Bottlenecks -->
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <section class="card">
+        <div class="card-header">
+          <span>Geospatial Situational Map &amp; Dynamic Accessibility Graph</span>
+          <span id="mapLayerBadge" class="badge badge-blue">MULTI-TEMPORAL</span>
+        </div>
+        <div class="card-body">
+          <canvas id="mapCanvas" width="880" height="620"></canvas>
+          <div class="legend-row">
+            <span><span class="dot" style="background:#22c55e;"></span>Passable Road</span>
+            <span><span class="dot" style="background:#f59e0b;"></span>Degraded (4x4)</span>
+            <span><span class="dot" style="background:#ef4444;"></span>Collapsed / Blocked</span>
+            <span><span class="dot" style="background:#06b6d4;"></span>Flood / Boat Corridor</span>
+            <span><span class="dot" style="background:#ffffff;"></span>Verified Dispatch Route</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span>Zone Accessibility, Triage Priority &amp; Bottleneck Risk</span>
+        </div>
+        <div class="card-body">
+          <div class="scroll-box" style="max-height:190px;">
+            <table class="mini">
+              <thead>
+                <tr><th>Sector</th><th>Pop</th><th>Amb</th><th>4x4</th><th>Boat</th><th>Priority</th></tr>
+              </thead>
+              <tbody id="zoneTableBody"></tbody>
+            </table>
+          </div>
+          <div id="bottleneckBanner" style="font-size:11px;color:#fcd34d;background:rgba(245,158,11,0.1);padding:6px 8px;border-radius:5px;border:1px solid rgba(245,158,11,0.3);"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Column 3: Multi-Agent Pipeline + Explainable Recommendations + Live Detection Records -->
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <section class="card">
+        <div class="card-header">
+          <span>Agentic AI Orchestration &amp; Supervisor Critic</span>
+          <span class="badge badge-blue">6 AGENTS ACTIVE</span>
+        </div>
+        <div class="card-body">
+          <div id="agentTraceBox" class="scroll-box" style="max-height:245px;"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span>Explainable Dispatch Recommendations</span>
+          <span id="recCountBadge" class="badge badge-green">0 PLANS</span>
+        </div>
+        <div class="card-body">
+          <div id="recommendationsBox" class="scroll-box" style="max-height:260px;"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span>Live Georeferenced Detection Log (GeoJSON / CSV)</span>
+          <span id="detCountBadge" class="badge badge-blue">0 RECORDS</span>
+        </div>
+        <div class="card-body">
+          <div class="scroll-box" style="max-height:185px;">
+            <table class="mini">
+              <thead>
+                <tr><th>ID</th><th>Src</th><th>Class / State</th><th>Conf</th><th>Lat / Lon</th><th>Err</th></tr>
+              </thead>
+              <tbody id="detTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/georef.js"></script>
+  <script src="js/routing.js"></script>
+  <script src="js/scenario_data.js"></script>
+  <script src="js/vision_sim.js"></script>
+  <script src="js/agents.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

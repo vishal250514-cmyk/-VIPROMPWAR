@@ -1,0 +1,60 @@
+{
+  "type": "FeatureCollection",
+  "crs_note": "WGS84 (EPSG:4326) horizontal, EGM2008 orthometric height (EPSG:3855)",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [80.223967, 13.018488, 5.91] },
+      "properties": {
+        "detection_id": "det-uav03-001",
+        "timestamp": "2026-12-01T03:42:18.420Z",
+        "source_type": "uav",
+        "object_class": "person",
+        "damage_state": "inundated",
+        "confidence": 0.91,
+        "bbox_xyxy": [812.4, 540.1, 846.8, 608.5],
+        "latitude": 13.018488,
+        "longitude": 80.223967,
+        "altitude_m": 5.91,
+        "estimated_pos_error_m": 4.35,
+        "priority_score": 94.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [80.226495, 13.017783, 5.21] },
+      "properties": {
+        "detection_id": "det-uav03-002",
+        "timestamp": "2026-12-01T03:42:18.420Z",
+        "source_type": "uav",
+        "object_class": "building",
+        "damage_state": "major_collapsed",
+        "confidence": 0.93,
+        "bbox_xyxy": [1110.2, 390.5, 1295.0, 560.4],
+        "latitude": 13.017783,
+        "longitude": 80.226495,
+        "altitude_m": 5.21,
+        "estimated_pos_error_m": 4.72,
+        "priority_score": 91.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [80.224724, 13.018316, 4.82] },
+      "properties": {
+        "detection_id": "det-sat01-20261201T031500Z-00087",
+        "timestamp": "2026-12-01T03:15:00.000Z",
+        "source_type": "satellite",
+        "object_class": "road_segment",
+        "damage_state": "major_collapsed",
+        "confidence": 0.88,
+        "bbox_xyxy": [910.0, 512.0, 978.0, 560.0],
+        "latitude": 13.018316,
+        "longitude": 80.224724,
+        "altitude_m": 4.82,
+        "estimated_pos_error_m": 6.2,
+        "priority_score": 88.5
+      }
+    }
+  ]
+}

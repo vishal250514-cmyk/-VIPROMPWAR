@@ -1,0 +1,4 @@
+detection_id,timestamp,source_type,object_class,damage_state,confidence,bbox_xyxy,latitude,longitude,altitude_m,estimated_pos_error_m,priority_score
+det-uav03-001,2026-12-01T03:42:18.420Z,uav,person,inundated,0.91,"[812.4,540.1,846.8,608.5]",13.018488,80.223967,5.91,4.35,94.2
+det-uav03-002,2026-12-01T03:42:18.420Z,uav,building,major_collapsed,0.93,"[1110.2,390.5,1295.0,560.4]",13.017783,80.226495,5.21,4.72,91.5
+det-sat01-20261201T031500Z-00087,2026-12-01T03:15:00.000Z,satellite,road_segment,major_collapsed,0.88,"[910.0,512.0,978.0,560.0]",13.018316,80.224724,4.82,6.2,88.5
